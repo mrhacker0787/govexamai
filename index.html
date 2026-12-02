@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ExamSaathi AI - Govt Exam Mentor</title>
+    <style>
+        :root {
+            --bg-main: #0f1117;
+            --bg-sidebar: #161922;
+            --bg-card: #1e222d;
+            --bg-input: #262b38;
+            --accent: #10a37f;
+            --accent-hover: #0d8a6a;
+            --text-primary: #ececf1;
+            --text-secondary: #9ca3af;
+            --border: #2e3342;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            background-color: var(--bg-sidebar);
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            gap: 8px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .badge {
+            background: rgba(16, 163, 127, 0.15);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            white-space: nowrap;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-sm {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+
+        #app-container {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .screen {
+            padding: 18px;
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-bottom: 6px;
+        }
+
+        p.sub {
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            line-height: 1.45;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 12px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        input, select {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent);
+        }
+
+        .help-note {
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 14px;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .option-btn {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 12px 14px;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 0.95rem;
+            cursor: pointer;
+            margin-top: 8px;
+            width: 100%;
+            transition: 0.2s;
+        }
+
+        .option-btn:hover {
+            border-color: var(--accent);
+            background: rgba(16, 163, 127, 0.1);
+        }
+
+        #chat-screen {
+            padding: 0;
+            height: 100%;
+            justify-content: space-between;
+        }
+
+        #chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .msg {
+            display: flex;
+            gap: 10px;
+            max-width: 92%;
+            line-height: 1.5;
+            font-size: 0.94rem;
+        }
+
+        .msg.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .msg.ai .avatar {
+            background: var(--accent);
+            color: white;
+        }
+
+        .msg.user .avatar {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .bubble {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 12px 15px;
+            border-radius: 12px;
+            white-space: pre-line;
+            word-break: break-word;
+        }
+
+        .msg.user .bubble {
+            background: #2b3142;
+            border-color: #3b4259;
+        }
+
+        .tag-8020 {
+            display: inline-block;
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .quick-prompts {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 8px 16px;
+            background: var(--bg-main);
+            border-top: 1px solid var(--border);
+        }
+
+        .quick-prompts::-webkit-scrollbar {
+            display: none;
+        }
+
+        .chip {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .chip:hover {
+            color: var(--text-primary);
+            border-color: var(--accent);
+        }
+
+        .input-area {
+            padding: 12px 16px;
+            background: var(--bg-sidebar);
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+        }
+
+        #user-input {
+            flex: 1;
+            border-radius: 20px;
+            padding: 10px 16px;
+        }
+
+        #send-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            font-weight: bold;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <span>ExamSaathi AI</span>
+        <span class="badge" id="mode-badge">Offline Mode</span>
+    </div>
+    <div class="header-actions">
+        <button class="btn-sm" onclick="goToSetup()">Setup / Key</button>
+        <button class="btn-sm" onclick="resetApp()">Reset</button>
+    </div>
+</header>
+
+<div id="app-container">
+    <!-- STEP 1: CONFIGURATION + LOCAL API KEY -->
+    <div id="setup-screen" class="screen active">
+        <div class="card">
+            <h2>Namaste! Main tumhara Personal Exam Mentor hoon.</h2>
+            <p class="sub">Apni details aur Gemini API key (optional) bharo. API key sirf tumhare browser mein save rahegi.</p>
+
+            <div class="form-group">
+                <label>Gemini API Key (Optional - Live AI ke liye)</label>
+                <input type="password" id="api-key-input" placeholder="AIzaSy... (Khali chhodoge toh Offline Prototype chalega)">
+                <span class="help-note">Key sirf localStorage mein store hoti hai, code mein nahi likhi jaati.</span>
+            </div>
+
+            <div class="form-group">
+                <label>1. Tumhara Naam kya hai?</label>
+                <input type="text" id="user-name" placeholder="Jaise: Rahul" value="Rahul">
+            </div>
+
+            <div class="form-group">
+                <label>2. Kis Exam ki taiyari kar rahe ho?</label>
+                <select id="user-exam">
+                    <option value="IBPS" selected>IBPS (PO / Clerk - Banking)</option>
+                    <option value="MTS">SSC MTS (10th Level)</option>
+                    <option value="RAILWAY">Railway NTPC / Group D</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>3. Exam mein kitna time bacha hai?</label>
+                <select id="user-time">
+                    <option value="1">1 Mahina ya usse kam (80/20 Pareto Mode)</option>
+                    <option value="3">3 Mahine (Balanced Mode)</option>
+                    <option value="6">6+ Mahine (Foundation to Pro Mode)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>4. Abhi tak kitna padha hai?</label>
+                <select id="user-level">
+                    <option value="zero">Bilkul Zero se shuru karna hai</option>
+                    <option value="basic">Basic clear hai, speed nahi ban rahi</option>
+                    <option value="repeater">Pehle exam diya hai, kuch number se reh gaya</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>5. Roz kitne ghante aur kaunsa time comfortable hai?</label>
+                <input type="text" id="user-schedule" placeholder="Jaise: 4 ghante, subah 7 se 11" value="4 ghante, subah 7 se 11">
+            </div>
+
+            <button class="btn-primary" onclick="startDiagnosticTest()">Save & Chhota Test Shuru Karein →</button>
+        </div>
+    </div>
+
+    <!-- STEP 2: DIAGNOSTIC TEST -->
+    <div id="test-screen" class="screen">
+        <div class="card">
+            <span class="badge" id="q-counter">Sawal 1 / 5</span>
+            <h2 id="q-subject" style="margin-top: 8px; color: var(--accent);">Subject</h2>
+            <p id="q-text" style="font-size: 1.05rem; margin: 12px 0; line-height: 1.5;"></p>
+            <div id="q-options"></div>
+        </div>
+    </div>
+
+    <!-- STEP 3: CHAT & MENTORSHIP -->
+    <div id="chat-screen" class="screen">
+        <div id="chat-messages"></div>
+
+        <div class="quick-prompts">
+            <div class="chip" onclick="sendQuick('Mera Timetable bana do')">📅 Mera Timetable</div>
+            <div class="chip" onclick="sendQuick('IBPS syllabus aur 80/20 topics samjhao')">📚 IBPS 80/20</div>
+            <div class="chip" onclick="sendQuick('Percentage 6 saal ke bache ki tarah samjhao')">🧮 Math (Easy)</div>
+            <div class="chip" onclick="sendQuick('Latest Banking GK aur Hindi/GS samjhao')">🏦 Banking GK</div>
+            <div class="chip" onclick="sendQuick('English kaise sudharu?')">🔤 English</div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Apna doubt pucho..." onkeypress="if(event.key==='Enter') handleSend()">
+            <button id="send-btn" onclick="handleSend()">➤</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY = "examsaathi_gemini_key";
+
+    let userData = {
+        name: "Rahul",
+        exam: "IBPS",
+        months: 1,
+        level: "zero",
+        schedule: "4 ghante, subah 7 se 11",
+        scores: { Math: 0, Reasoning: 0, English: 0, GK: 0 },
+        weakSubjects: []
+    };
+
+    let chatHistory = [];
+
+    const testBank = {
+        IBPS: [
+            { subject: "Math", q: "Agar ek pen ₹80 ka hai aur 25% discount mil raha hai, toh pen kitne ka padega?", options: ["₹55", "₹60", "₹65", "₹70"], ans: 1 },
+            { subject: "Reasoning", q: "Series poori karo: 2, 6, 12, 20, 30, ?", options: ["36", "40", "42", "44"], ans: 2 },
+            { subject: "English", q: "Sahi sentence chuno: 'He ___ to the bank yesterday.'", options: ["go", "goes", "went", "gone"], ans: 2 },
+            { subject: "GK", q: "Bharat mein sabhi banks ko kaun control karta hai?", options: ["SBI", "RBI", "SEBI", "NABARD"], ans: 1 },
+            { subject: "Math", q: "Agar A ke paas 40 aur B ke paas 60 rupaye hain, toh A ka paisa B ka kitna percent hai?", options: ["50%", "66.66%", "75%", "40%"], ans: 1 }
+        ],
+        MTS: [
+            { subject: "Math", q: "150 ka 20% kitna hota hai?", options: ["20", "25", "30", "35"], ans: 2 },
+            { subject: "Reasoning", q: "Odd one out chuno:", options: ["Seb", "Kela", "Aam", "Aloo"], ans: 3 },
+            { subject: "English", q: "Synonym of 'HAPPY':", options: ["Sad", "Joyful", "Angry", "Tired"], ans: 1 },
+            { subject: "GK", q: "Bharat ka Rashtriya Pashu kaun sa hai?", options: ["Sher", "Baagh", "Haathi", "Mor"], ans: 1 },
+            { subject: "Math", q: "Ek bike 60 km/hr ki speed se 2 ghante mein kitni door jayegi?", options: ["100 km", "120 km", "140 km", "180 km"], ans: 1 }
+        ],
+        RAILWAY: [
+            { subject: "Math", q: "12 x 15 kitna hota hai?", options: ["160", "170", "180", "190"], ans: 2 },
+            { subject: "Reasoning", q: "Agar CAT = 24, toh DOG = ?", options: ["24", "26", "28", "30"], ans: 1 },
+            { subject: "GK", q: "Steam Engine ka avishkar kisne kiya tha?", options: ["Newton", "James Watt", "Einstein", "Edison"], ans: 1 },
+            { subject: "GK", q: "Bharat mein pehli train kab chali thi?", options: ["1853", "1947", "1857", "1950"], ans: 0 },
+            { subject: "Math", q: "Ek tanki 10 ghante mein bharti hai, toh 1 ghante mein kitna hissa bharegi?", options: ["1/5", "1/10", "10%", "Dono B aur C"], ans: 3 }
+        ]
+    };
+
+    let currentQIndex = 0;
+
+    window.addEventListener("DOMContentLoaded", () => {
+        const savedKey = localStorage.getItem(STORAGE_KEY) || "";
+        document.getElementById("api-key-input").value = savedKey;
+        updateBadge(Boolean(savedKey));
+    });
+
+    function getApiKey() {
+        return localStorage.getItem(STORAGE_KEY) || "";
+    }
+
+    function updateBadge(isLive) {
+        const badge = document.getElementById("mode-badge");
+        badge.innerText = isLive ? `${userData.exam} • Gemini Live` : `${userData.exam} • Offline`;
+    }
+
+    function goToSetup() {
+        document.getElementById("test-screen").classList.remove("active");
+        document.getElementById("chat-screen").classList.remove("active");
+        document.getElementById("setup-screen").classList.add("active");
+    }
+
+    function startDiagnosticTest() {
+        const keyVal = document.getElementById("api-key-input").value.trim();
+        if (keyVal) {
+            localStorage.setItem(STORAGE_KEY, keyVal);
+        } else {
+            localStorage.removeItem(STORAGE_KEY);
+        }
+
+        userData.name = document.getElementById("user-name").value.trim() || "Dost";
+        userData.exam = document.getElementById("user-exam").value;
+        userData.months = parseInt(document.getElementById("user-time").value, 10);
+        userData.level = document.getElementById("user-level").value;
+        userData.schedule = document.getElementById("user-schedule").value.trim() || "4 ghante daily";
+
+        updateBadge(Boolean(keyVal));
+
+        document.getElementById("setup-screen").classList.remove("active");
+        document.getElementById("test-screen").classList.add("active");
+
+        currentQIndex = 0;
+        userData.scores = { Math: 0, Reasoning: 0, English: 0, GK: 0 };
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const questions = testBank[userData.exam];
+        if (currentQIndex >= questions.length) {
+            finishTest();
+            return;
+        }
+
+        const qObj = questions[currentQIndex];
+        document.getElementById("q-counter").innerText = `Sawal ${currentQIndex + 1} / ${questions.length}`;
+        document.getElementById("q-subject").innerText = `Subject: ${qObj.subject}`;
+        document.getElementById("q-text").innerText = qObj.q;
+
+        const optDiv = document.getElementById("q-options");
+        optDiv.innerHTML = "";
+        qObj.options.forEach((opt, idx) => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerText = opt;
+            btn.onclick = () => {
+                if (idx === qObj.ans) {
+                    userData.scores[qObj.subject] = (userData.scores[qObj.subject] || 0) + 1;
+                }
+                currentQIndex++;
+                renderQuestion();
+            };
+            optDiv.appendChild(btn);
+        });
+    }
+
+    function finishTest() {
+        document.getElementById("test-screen").classList.remove("active");
+        document.getElementById("chat-screen").classList.add("active");
+        chatHistory = [];
+
+        const totalCorrect = Object.values(userData.scores).reduce((a, b) => a + b, 0);
+        const weakSubjects = [];
+        if (userData.scores.Math < 2) weakSubjects.push("Math");
+        if (userData.scores.Reasoning < 1) weakSubjects.push("Reasoning");
+        if (userData.scores.English < 1) weakSubjects.push("English");
+        if (userData.scores.GK < 1) weakSubjects.push("GK/GS");
+        userData.weakSubjects = weakSubjects;
+
+        const paretoAlert = userData.months <= 1
+            ? `<span class="tag-8020">80/20 PARETO RULE ACTIVE</span>\nKam samay mein sirf un 20% high-weightage topics par focus hoga jinse 80% marks aate hain.\n\n`
+            : "";
+
+        const report =
+            `Shabash ${userData.name}! Chhota test poora ho gaya.\n\n` +
+            `Score: ${totalCorrect} / 5\n` +
+            `Target Exam: ${userData.exam} (Sirf isi exam ke syllabus par focus)\n` +
+            `Focus Areas: ${weakSubjects.length > 0 ? weakSubjects.join(", ") : "Base accha hai, speed badhani hai"}\n\n` +
+            paretoAlert +
+            `Ab apna doubt ya timetable/topic pucho.`;
+
+        addMessage("ai", report, true);
+    }
+
+    function addMessage(sender, text, isHTML = false) {
+        const chatBox = document.getElementById("chat-messages");
+        const msgDiv = document.createElement("div");
+        msgDiv.className = `msg ${sender}`;
+
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        avatar.innerText = sender === "ai" ? "AI" : userData.name[0].toUpperCase();
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        if (isHTML) {
+            bubble.innerHTML = text;
+        } else {
+            bubble.innerText = text;
+        }
+
+        msgDiv.appendChild(avatar);
+        msgDiv.appendChild(bubble);
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function sendQuick(text) {
+        document.getElementById("user-input").value = text;
+        handleSend();
+    }
+
+    async function handleSend() {
+        const input = document.getElementById("user-input");
+        const query = input.value.trim();
+        if (!query) return;
+
+        addMessage("user", query);
+        input.value = "";
+
+        const apiKey = getApiKey();
+        if (!apiKey) {
+            setTimeout(() => {
+                addMessage("ai", generateOfflineResponse(query.toLowerCase()), true);
+            }, 300);
+            return;
+        }
+
+        const thinkingId = "thinking-" + Date.now();
+        addThinkingBubble(thinkingId);
+
+        try {
+            const reply = await callGeminiAPI(apiKey, query);
+            removeBubble(thinkingId);
+            chatHistory.push({ role: "user", parts: [{ text: query }] });
+            chatHistory.push({ role: "model", parts: [{ text: reply }] });
+            addMessage("ai", reply, false);
+        } catch (err) {
+            removeBubble(thinkingId);
+            const fallback = generateOfflineResponse(query.toLowerCase());
+            addMessage("ai", `Gemini API call mein dikkat aayi (${err.message}). Offline fallback:\n\n${fallback}`, true);
+        }
+    }
+
+    function addThinkingBubble(id) {
+        const chatBox = document.getElementById("chat-messages");
+        const msgDiv = document.createElement("div");
+        msgDiv.className = "msg ai";
+        msgDiv.id = id;
+        msgDiv.innerHTML = `<div class="avatar">AI</div><div class="bubble">Soch raha hoon...</div>`;
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function removeBubble(id) {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+    }
+
+    async function callGeminiAPI(apiKey, userQuery) {
+        const systemInstruction = `
+Tum ExamSaathi AI ho, ek government exam mentor.
+Student ki profile:
+- Naam: ${userData.name}
+- Target Exam: ${userData.exam} (Strict syllabus lock: sirf ${userData.exam} ke level aur syllabus par focus karo; doosre exams ke irrelevant topics mat ghusao)
+- Bacha hua samay: ${userData.months} mahine (Agar 1 mahina ya kam ho toh strictly 80/20 Pareto rule apply karo: high-weightage topics par zor)
+- Current level: ${userData.level}
+- Comfortable study time: ${userData.schedule}
+- Diagnostic test weak areas: ${userData.weakSubjects.join(", ") || "Koi major weakness nahi"}
+
+Niyam:
+1. Har concept ko bilkul 6 saal ke bache ki tarah aasan examples aur rozmarra ki zindagi se samjhao.
+2. Hindi/Hinglish mein baat karo jaisa student ko aasani se samajh aaye.
+3. Timetable dete waqt student ke comfortable time aur weak areas ka dhyan rakho.
+4. Facts aur logic ko clear rakho.
+`;
+
+        const contents = [...chatHistory, { role: "user", parts: [{ text: userQuery }] }];
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                system_instruction: { parts: [{ text: systemInstruction }] },
+                contents
+            })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.error?.message || `HTTP ${response.status}`);
+        }
+
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error("Empty response");
+        return text;
+    }
+
+    function generateOfflineResponse(q) {
+        if (userData.exam === "IBPS" && (q.includes("railway") || q.includes("mts") || q.includes("ssc"))) {
+            return `Strict Exam Lock: Tumne IBPS chuna hai, isliye hum Railway/SSC ke irrelevant topics par time kharab nahi karenge. Sirf IBPS par focus rakho.`;
+        }
+        if (q.includes("timetable") || q.includes("schedule")) {
+            return `Timetable (${userData.schedule}):\n1. Pehla slot: Math speed tricks & DI.\n2. Doosra slot: Puzzles & Seating Arrangement.\n3. Teesra slot: English reading & grammar rules.\n4. Aakhiri slot: Latest Banking/Current GK & practice.`;
+        }
+        if (q.includes("80/20") || q.includes("syllabus") || q.includes("ibps")) {
+            return `IBPS 80/20 Topics:\n- Math: Simplification, Number Series, Quadratic Equations, DI.\n- Reasoning: Puzzles, Seating Arrangement, Syllogism, Inequality.\n- English: Reading Comprehension, Cloze Test, Error Spotting.\n- GK/GS: Banking awareness, RBI updates, current affairs.`;
+        }
+        if (q.includes("percentage") || q.includes("math") || q.includes("bache")) {
+            return `6 saal ke bache ki tarah samjho: Maan lo tumhare paas 100 toffees hain. "Percent" ka matlab hai 100 mein se kitna. 100 mein se 20 toffees = 20%. Agar 50 toffees hain (aadhi), toh 20% bhi aadha = 10 toffees.`;
+        }
+        return `Offline mode mein hoon. Gemini API key daaloge toh har naye sawal ka live jawab mil jayega.`;
+    }
+
+    function resetApp() {
+        document.getElementById("chat-screen").classList.remove("active");
+        document.getElementById("test-screen").classList.remove("active");
+        document.getElementById("setup-screen").classList.add("active");
+        document.getElementById("chat-messages").innerHTML = "";
+        chatHistory = [];
+    }
+</script>
+</body>
+</html>
